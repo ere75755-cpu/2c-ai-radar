@@ -1,13 +1,13 @@
 {
   "source": "Product Hunt",
-  "last_scan_at": "2026-11-29T06:31:35.964593+00:00",
-  "window_start": "2026-11-28T17:44:21.910574+00:00",
-  "window_end": "2026-11-29T06:36:35.964593+00:00",
+  "last_scan_at": "2026-11-29T20:10:09.526093+00:00",
+  "window_start": "2026-11-29T04:31:35.964593+00:00",
+  "window_end": "2026-11-29T20:15:09.526093+00:00",
   "page_size": 10,
-  "pages_fetched": 1,
+  "pages_fetched": 20,
   "max_pages": 20,
-  "fetched_this_run": 0,
-  "total_products_raw": 15729,
-  "truncated_by_safety_cap": false,
+  "fetched_this_run": 200,
+  "total_products_raw": 15928,
+  "truncated_by_safety_cap": true,
   "status": "success"
 }
