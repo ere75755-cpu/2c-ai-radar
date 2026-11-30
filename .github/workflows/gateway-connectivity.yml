@@ -11,11 +11,18 @@ jobs:
       - name: Check gateway reachability without model requests
         shell: python
         run: |
-          import urllib.request, urllib.error, socket
+          import urllib.request, urllib.error, socket, ssl
           host = 'open-api.yuanbao.woa.com'
           try:
               socket.getaddrinfo(host, 443)
               print('DNS: resolved')
+              try:
+                  with socket.create_connection((host,443),timeout=12) as conn:
+                      print('TCP: connected')
+                      with ssl.create_default_context().wrap_socket(conn,server_hostname=host) as tls:
+                          print('TLS: verified',tls.version())
+              except OSError as diagnostic:
+                  print('TCP/TLS diagnostic:',type(diagnostic).__name__,str(diagnostic)[:250])
               req = urllib.request.Request('https://' + host + '/open_api/deepops/v1/models', method='HEAD')
               try:
                   with urllib.request.urlopen(req, timeout=25) as response:
@@ -24,5 +31,5 @@ jobs:
                   print('HTTP:', error.code)
                   print('HTTP response received; this does not verify model access or authorization.')
           except (OSError, urllib.error.URLError) as error:
-              print('Connectivity failed:', type(error).__name__)
+              print('Connectivity failed:', type(error).__name__,str(getattr(error,'reason',error))[:250])
               raise SystemExit(1)
