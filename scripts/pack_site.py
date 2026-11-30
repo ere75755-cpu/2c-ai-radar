@@ -7,9 +7,9 @@ def pack():
  # PH content is untrusted: escape legacy direct HTML insertions and constrain links.
  fields='name|intro|feedback|pattern|inspiration|biz|source|launchDate|captureDate|foundedDate'
  html=re.sub(r'\$\{(p\.(?:'+fields+r')(?:\|\|"[^"]*")?)\}',r'${aiHtml(\1)}',html)
- html=html.replace('${p.website}', '${aiSafeUrl(p.website)}').replace('${p.demo}', '${aiSafeUrl(p.demo)}').replace("${p.website||p.demo||'#'}", "${aiSafeUrl(p.website||p.demo)}")
+ html=html.replace('${p.website}', '${aiSafeLink(p.website)}').replace('${p.demo}', '${aiSafeLink(p.demo)}').replace("${p.website||p.demo||'#'}", "${aiSafeLink(p.website||p.demo)}")
  html=re.sub(r"'\$\{p\.name\.replace\([^}]*\)\}'",'${aiHtml(JSON.stringify(p.name))}',html)
- html=html.replace('<head>', '''<head><script>function aiSafeUrl(value){try{const u=new URL(value);return ['https:','http:'].includes(u.protocol)?aiHtml(u.href):'#';}catch(e){return '#';}}</script>''',1)
+ html=html.replace('<head>', '''<head><script>function aiSafeLink(value){try{const u=new URL(value);return ['https:','http:'].includes(u.protocol)?aiHtml(u.href):'#';}catch(e){return '#';}}</script>''',1)
  marker='const snapshotData=';start=html.index(marker)+len(marker);end=html.index(';const networkFetch=',start)
  payload=json.loads(html[start:end]);html=html[:start]+'{}'+html[end:]
  folder=SITE/'data';folder.mkdir(exist_ok=True);scripts=[]
