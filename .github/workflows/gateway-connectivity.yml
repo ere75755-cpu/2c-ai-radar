@@ -1,0 +1,28 @@
+name: Radar gateway connectivity check (no credentials)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check gateway reachability without model requests
+        shell: python
+        run: |
+          import urllib.request, urllib.error, socket
+          host = 'open-api.yuanbao.woa.com'
+          try:
+              socket.getaddrinfo(host, 443)
+              print('DNS: resolved')
+              req = urllib.request.Request('https://' + host + '/open_api/deepops/v1/models', method='HEAD')
+              try:
+                  with urllib.request.urlopen(req, timeout=25) as response:
+                      print('HTTP:', response.status)
+              except urllib.error.HTTPError as error:
+                  print('HTTP:', error.code)
+                  print('HTTP response received; this does not verify model access or authorization.')
+          except (OSError, urllib.error.URLError) as error:
+              print('Connectivity failed:', type(error).__name__)
+              raise SystemExit(1)
