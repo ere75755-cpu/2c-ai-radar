@@ -19,6 +19,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+from gateway_safety import validate_base_url, extract_content as safe_content, GatewayUnavailable as SafeGatewayError
 import re
 import time
 from datetime import datetime, timezone
@@ -272,7 +273,7 @@ def rule_classify(product, scenes):
         product
     )
 
-    best_scene = scenes[0]
+    # Rule-only screening does not establish a scene assignment.
 
     votes = int(
         getv(
@@ -300,11 +301,9 @@ def rule_classify(product, scenes):
     return {
         "isAI": is_ai,
 
-        "sceneId": best_scene[
-            "sceneId"
-        ],
+        "sceneId": None,
 
-        "sceneConfidence": 0.2,
+        "sceneConfidence": 0.0,
 
         "productCore": (
             getv(
@@ -382,9 +381,9 @@ def build_client():
 
     return OpenAI(
         api_key=API_KEY,
-        base_url=BASE_URL.rstrip("/") + "/",
+        base_url=validate_base_url(BASE_URL),
         timeout=60.0,
-        max_retries=1,
+        max_retries=0,
     )
 
 
@@ -851,13 +850,7 @@ newSceneCandidate才允许为true。
         )
     )
 
-    text = (
-        response
-        .choices[0]
-        .message
-        .content
-        .strip()
-    )
+    text = safe_content(response)
 
     text = re.sub(
         r"^```(?:json)?\s*|\s*```$",
@@ -1899,6 +1892,7 @@ def main():
                     f"{product_name}"
                 )
 
+                new_llm_calls += 1
                 classification = (
                     llm_classify(
                         client,
@@ -1923,8 +1917,6 @@ def main():
                     or 0
                 )
 
-                new_llm_calls += 1
-
                 time.sleep(
                     0.15
                 )
@@ -1944,6 +1936,7 @@ def main():
                 skipped_by_limit += 1
 
         except Exception as exc:
+            raise SystemExit("Classification stopped safely: " + type(exc).__name__) from None
             product_name = getv(
                 product,
                 "name",

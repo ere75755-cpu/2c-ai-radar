@@ -3,3 +3,12 @@
 __pycache__/
 *.pyc
 .DS_Store
+
+# Cloud radar generated files
+data/
+site/
+__pycache__/
+*.tmp
+.env
+
+.test_runs/
