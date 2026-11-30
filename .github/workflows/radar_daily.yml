@@ -47,7 +47,12 @@ jobs:
           git add cloud_state
           if ! git diff --cached --quiet; then
             git commit -m "Update radar checkpoints [skip ci]"
-            git push origin HEAD:main
+            for i in 1 2 3 4; do
+              git push origin HEAD:main && break
+              # Local analysis may have pushed meanwhile: replay this run's fetch on top.
+              git pull --rebase -X theirs origin main || { git rebase --abort; exit 1; }
+              sleep 10
+            done
           fi
       - name: Build dashboard
         run: |
