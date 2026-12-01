@@ -1,1 +1,1 @@
-{"finishedAt":"2026-12-01T03:28:27.733465+00:00","stages":{"classify":"Invalid model response: GatewayUnavailable","trends":"ok","deep":"new 8"},"classifiedThisRun":760,"deepThisRun":8,"reservedRmbToday":4.66,"pending":11682}
+{"finishedAt":"2026-12-01T04:36:47.764634+00:00","stages":{"classify":"Invalid model response: GatewayUnavailable","trends":"ok","deep":"new 3"},"classifiedThisRun":580,"deepThisRun":3,"reservedRmbToday":7.4,"pending":11102}
