@@ -124,8 +124,26 @@ def main():
  import cloud_radar as cr
  raw=cr.load(cr.STATE/'raw.json.gz',[]);pool=cr.load(cr.STATE/'products.json.gz',[]);scenes=cr.load(cr.STATE/'scenes.json',{'scenes':[]})['scenes']
  before=sum(p.get('researchStatus')=='llm' for p in pool);stages={}
- try:cr.classify(raw,pool,scenes);stages['classify']='ok'
- except (cr.BudgetStop,cr.ModelFailure) as e:stages['classify']=str(e)
+ retry_round=0
+ while any(p.get('isAI') and p.get('researchStatus')!='llm' and not p.get('classificationReviewStatus') for p in pool):
+  prior=sum(p.get('researchStatus')=='llm' for p in pool)
+  try:
+   cr.classify(raw,pool,scenes);stages['classify']='ok'
+  except cr.BudgetStop as e:
+   stages['classify']=str(e);log('Daily/monthly budget reached; resume at next scheduled run');break
+  except cr.ModelFailure as e:
+   stages['classify']=str(e)
+  cr.save(cr.STATE/'products.json.gz',pool)
+  remaining=sum(bool(p.get('isAI')) and p.get('researchStatus')!='llm' and not p.get('classificationReviewStatus') for p in pool)
+  completed=sum(p.get('researchStatus')=='llm' for p in pool)
+  cr.save(cr.STATE/'local_analysis_status.json',{'updatedAt':datetime.now(timezone.utc).isoformat(),'stages':dict(stages),'classifiedThisRun':completed-before,'pending':remaining,'running':bool(remaining)})
+  log('Classification checkpoint:',completed,'classified;',remaining,'remaining')
+  if not remaining:break
+  retry_round=0 if completed>prior else retry_round+1
+  delay=min(1800,120*2**min(retry_round,4))
+  log('Retrying pending classification in',delay,'seconds')
+  time.sleep(delay)
+ stages.setdefault('classify','ok')
  cr.save(cr.STATE/'products.json.gz',pool)
  classified=sum(p.get('researchStatus')=='llm' for p in pool)-before;log('Classified',classified)
  try:cr.trends(raw,pool,scenes);stages['trends']='ok'
