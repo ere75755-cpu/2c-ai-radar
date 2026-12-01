@@ -50,7 +50,7 @@ def configure_env():
   if url.endswith(suffix):url=url[:-len(suffix)]
  if not url or not os.environ.get('LITELLM_API_KEY'):raise RuntimeError('LITELLM_BASE_URL / LITELLM_API_KEY not configured in user environment')
  os.environ['LITELLM_BASE_URL']=url;os.environ['RADAR_ENABLE_MODELS']='true'
- os.environ.setdefault('RADAR_DAILY_RMB','100');os.environ.setdefault('RADAR_CLASSIFY_MAX','800')
+ os.environ.setdefault('RADAR_DAILY_RMB','100');os.environ.setdefault('RADAR_CLASSIFY_MAX','20000')
  os.environ['LITELLM_DEEP_MODEL']='gpt-6.2-sol'
 def deep_research(cr,pool,raw):
  import generate_deep_research as d
