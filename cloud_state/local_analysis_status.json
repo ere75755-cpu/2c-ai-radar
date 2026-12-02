@@ -1,1 +1,1 @@
-{"finishedAt":"2026-12-01T04:36:47.764634+00:00","stages":{"classify":"Invalid model response: GatewayUnavailable","trends":"ok","deep":"new 3"},"classifiedThisRun":580,"deepThisRun":3,"reservedRmbToday":7.4,"pending":11102}
+{"updatedAt":"2026-12-02T09:41:15.055568+00:00","stages":{"classify":"APITimeoutError"},"classifiedThisRun":6320,"pending":5527,"running":true}
