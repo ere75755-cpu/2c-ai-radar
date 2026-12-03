@@ -24,8 +24,11 @@ GIT=shutil.which('git') or r'C:\Program Files\Git\cmd\git.exe'
 LLM_FIELDS=['isAI','consumerRelevance','productType','sceneId','intro','pattern','inspiration','researchStatus','researchModel','classificationState','classificationDate','researchPriority']
 STATE_FILES=['budget.json','radar.json','deep.json','proposals.json.gz','trend_seen.json','trend_registry.json','history.json','local_analysis_status.json']
 def git(*args,check=True):
- p=subprocess.run([GIT,*args],cwd=BASE,capture_output=True,text=True,encoding='utf-8',errors='replace',timeout=900)
- if check and p.returncode:raise RuntimeError('git '+args[0]+' failed: '+p.stderr[-300:])
+ for attempt in range(3):
+  p=subprocess.run([GIT,*args],cwd=BASE,stdin=subprocess.DEVNULL,capture_output=True,text=True,encoding='utf-8',errors='replace',timeout=900,creationflags=subprocess.CREATE_NO_WINDOW,env={**os.environ,'GIT_TERMINAL_PROMPT':'0','GCM_INTERACTIVE':'never'})
+  if not p.returncode or args[0] not in ('rev-parse','fetch','status'):break
+  time.sleep(2*(attempt+1))
+ if check and p.returncode:raise RuntimeError('git '+args[0]+' failed (exit '+str(p.returncode)+'): '+p.stderr[-300:])
  return p
 def token():
  p=subprocess.run([GIT,'credential','fill'],input='protocol=https\nhost=github.com\n\n',capture_output=True,text=True,cwd=BASE,timeout=60,env={**os.environ,'GCM_INTERACTIVE':'never'})
@@ -120,10 +123,22 @@ def main():
  except OSError:log('Another local analysis run is active; exit');return
  log('=== Local analysis start ===')
  configure_env();wait_cloud_idle()
+ if git('status','--porcelain').stdout.strip():
+  raise RuntimeError('Unpublished local changes preserved; sync recovery required before startup')
  git('fetch','origin','main');git('reset','--hard','origin/main');base=git('rev-parse','HEAD').stdout.strip()
+ log('Git startup verified:',base[:12])
  import cloud_radar as cr
  raw=cr.load(cr.STATE/'raw.json.gz',[]);pool=cr.load(cr.STATE/'products.json.gz',[]);scenes=cr.load(cr.STATE/'scenes.json',{'scenes':[]})['scenes']
  before=sum(p.get('researchStatus')=='llm' for p in pool);stages={}
+ log('Refreshing trends from saved classifications before backlog processing')
+ try:
+  cr.trends(raw,pool,scenes);stages['trends']='ok'
+  deep_research(cr,pool,raw)
+  publish(cr,base,pool,'refresh trends from saved classifications')
+  base=git('rev-parse','HEAD').stdout.strip()
+  gh('POST','/actions/workflows/'+WORKFLOW+'/dispatches',{'ref':'main','inputs':{'fetch_seconds':'60'}})
+ except (cr.BudgetStop,cr.ModelFailure) as e:
+  log('Initial trend refresh deferred:',str(e))
  retry_round=0
  while any(p.get('isAI') and p.get('researchStatus')!='llm' and not p.get('classificationReviewStatus') for p in pool):
   prior=sum(p.get('researchStatus')=='llm' for p in pool)
