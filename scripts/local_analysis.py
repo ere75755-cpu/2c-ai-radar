@@ -123,8 +123,17 @@ def main():
  except OSError:log('Another local analysis run is active; exit');return
  log('=== Local analysis start ===')
  configure_env();wait_cloud_idle()
- if git('status','--porcelain').stdout.strip():
-  raise RuntimeError('Unpublished local changes preserved; sync recovery required before startup')
+ dirty=git('status','--porcelain').stdout.splitlines()
+ if dirty:
+  if any(not line[3:].startswith('cloud_state/') for line in dirty):
+   raise RuntimeError('Non-state local edits preserved; manual review required')
+  import cloud_radar as recovery
+  backup=LOGS/('recovery-'+datetime.now(CST).strftime('%Y%m%d-%H%M%S'))
+  shutil.copytree(recovery.STATE,backup)
+  saved=recovery.load(recovery.STATE/'products.json.gz',[])
+  if recovery.load(backup/'products.json.gz',[])!=saved:raise RuntimeError('Recovery backup verification failed')
+  publish(recovery,git('rev-parse','HEAD').stdout.strip(),saved,'recover saved progress before restart')
+  log('Saved local progress backed up and synchronized')
  git('fetch','origin','main');git('reset','--hard','origin/main');base=git('rev-parse','HEAD').stdout.strip()
  log('Git startup verified:',base[:12])
  import cloud_radar as cr
@@ -155,6 +164,9 @@ def main():
   log('Classification checkpoint:',completed,'classified;',remaining,'remaining')
   if not remaining:break
   retry_round=0 if completed>prior else retry_round+1
+  if retry_round:
+   os.environ['RADAR_CLASSIFY_BATCH_SIZE']='1'
+   log('Retrying individually to isolate rejected product inputs')
   delay=min(1800,120*2**min(retry_round,4))
   log('Retrying pending classification in',delay,'seconds')
   time.sleep(delay)
