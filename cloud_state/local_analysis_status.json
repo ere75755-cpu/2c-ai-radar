@@ -1,1 +1,1 @@
-{"updatedAt":"2026-12-02T09:41:15.055568+00:00","stages":{"classify":"APITimeoutError"},"classifiedThisRun":6320,"pending":5527,"running":true}
+{"updatedAt":"2026-12-03T15:57:38.194965+00:00","stages":{"trends":"ok","classify":"ok"},"classifiedThisRun":6033,"pending":20,"running":true}
