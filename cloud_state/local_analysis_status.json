@@ -1,1 +1,1 @@
-{"updatedAt":"2026-12-03T15:57:38.194965+00:00","stages":{"trends":"ok","classify":"ok"},"classifiedThisRun":6033,"pending":20,"running":true}
+{"finishedAt":"2026-12-07T05:15:03.212820+00:00","stages":{"trends":"ok","classify":"ok","deep":"new 6"},"classifiedThisRun":1411,"deepThisRun":6,"reservedRmbToday":9.78,"pending":0}
