@@ -1,1 +1,1 @@
-{"finishedAt":"2026-12-16T04:33:56.324585+00:00","stages":{"trends":"ok","classify":"ok","deep":"new 7"},"classifiedThisRun":1662,"deepThisRun":7,"reservedRmbToday":9.54,"pending":0}
+{"finishedAt":"2026-12-17T02:52:59.560930+00:00","stages":{"classify":"ok","trends":"APIConnectionError","deep":"new 0"},"classifiedThisRun":0,"deepThisRun":0,"reservedRmbToday":13.98,"pending":0}
